@@ -1,0 +1,4 @@
+{
+function bindInput(g,renderer,ui){window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(key))e.preventDefault();if(!e.repeat)g.action(key);g.keys.add(key);ui.update();});window.addEventListener('keyup',e=>g.keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{g.keys.clear();if(g.mode==='play'&&!g.frozen)g.mode='paused';});document.getElementById('space').addEventListener('click',e=>{g.audio.unlock();const rect=e.target.getBoundingClientRect(),x=(e.clientX-rect.left)*1280/rect.width,y=(e.clientY-rect.top)*800/rect.height;if(g.mode==='map'){let closest=null,d=40;for(const s of g.systems){const n=Math.hypot(s.x-x,s.y+30-y);if(n<d){closest=s;d=n;}}if(closest){g.selected=closest.id;ui.update();}}else if(g.mode==='play'){g.frozen=false;const cam=renderer.camera(g);g.ship.nav={x:x+cam.x,y:y+cam.y};}});}
+globalThis.AstralModules.bindInput=bindInput;
+}
