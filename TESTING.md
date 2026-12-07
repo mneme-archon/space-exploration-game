@@ -1,55 +1,63 @@
-# Verification — ASTRAL SURVEY visual polish
+# Verification — ASTRAL SURVEY final-round polish
 
 ## Reproduce
 
-Runtime: Node 24; installed Playwright Chromium; 1280×800, device scale 1. The static exporter uses Node standard library only; game files need no build step.
-
-Start `node serve.ts` separately. Browser tests use the existing tools installation, not a game dependency.
+Verified on Node 24 and installed Playwright Chromium, 1280×800, device scale 1. Static game files require no build step. Start `node serve.ts` separately, then run:
 
 ```sh
 node tests/model.mjs
 NODE_PATH=/home/hatch/workspace/tools/node_modules node tests/browser.cjs
 NODE_PATH=/home/hatch/workspace/tools/node_modules node tests/offline.cjs
 NODE_PATH=/home/hatch/workspace/tools/node_modules node tests/polish.cjs
+NODE_PATH=/home/hatch/workspace/tools/node_modules node tests/relic-test.cjs
+NODE_PATH=/home/hatch/workspace/tools/node_modules node tests/depth.cjs
 NODE_PATH=/home/hatch/workspace/tools/node_modules node tests/screenshots.cjs
-mkdir -p out out2
 MAKEFUN_OUTPUT_DIR=out node main.ts
 MAKEFUN_OUTPUT_DIR=out2 node main.ts
 diff -r out out2
 ```
 
-## Method + coverage
+All seven tests passed in the final polish round; both exports completed and `diff -r` was clean. No kit CLI, submission, or push was performed.
 
-- Actual browser keyboard/mouse input, no state injection: title → flight → brake → scan → survey → dock → refuel → engine upgrade → undock → pause/resume → mute → mapped jumps → eight charted systems → home docking → victory → restart. Score observed: 9,636; real-play scoring is time-dependent.
-- Expedition route: Meridian, Velora, Cinder Veil, Solenne, Meridian/refuel, Thale, Ilex, Nacre, Pale Echo, Orison/transit, Meridian/victory. Game-loop source is unchanged.
-- Direct `file:` launch: scan, survey and dock, with zero browser errors and zero network requests.
-- Screenshot test: all four staged frames captured twice with byte-identical JPEGs after a delay; zero console errors, page errors, failed responses/requests or external requests. Fixed seed 7, time 12, no simulated travel or wall-clock staging. JPEG quality 82.
-- Visual review: all four final JPEGs opened; both play and title candidates downscaled to 768×480 and opened. Play selected for its complete exploration scene: large ship, engine glow, large ringed world, spectral link/rings, second world, asteroids, resources, checklist, progress and populated log. Illustrated title retained as a supporting shot. Footer and local telemetry remain unobstructed.
-- Runtime HUD proof: five seeds (0, 7, 8, 42, 999), each in all four staging modes. Displayed systems/worlds/surveyed/anomaly counts equal direct generated-state counts. Staged charting is backed by actual surveyed planets; victory has all three checklist states complete. Ordinary keyboard scan/survey updates the checklist and surveyed counter.
-- Generated counts recomputed independently: seed 7 = 12 systems / 37 worlds / 14 anomaly worlds; seed 8 = 12 / 31 / 11; seed 42 = 12 / 32 / 12. Anomalies mean worlds with the generated `anomaly` trait, not a new relic mechanic.
-- Model tests: 100 seeded sectors; deterministic generation, unique names, scan completion, repeat-survey protection, purchases, upgrade cap, invulnerability, asteroid damage, flare warning/impact/dodge, hull/fuel defeat, bounded logs and particles.
-- Both exports byte-identical, including dossier.json; each contains game/, screenshots/ and dossier.json. Vendor library byte-compared against the supplied kit: identical.
+## Executed coverage
 
-## Gate limits measured
+- `model.mjs`: 100 seeded sectors; deterministic generation, unique planet names, scan completion, survey idempotency, station purchases and upgrade cap, invulnerability, asteroid damage, flare warning/impact/dodge, hull/fuel defeat, bounded logs and particles. This baseline test loads the original loop; the new extension is tested separately below.
+- `browser.cjs`: real keyboard/mouse input without state injection, title → flight → brake → scan → survey → dock → fuel → engine upgrade → undock → pause/resume → mute → mapped jumps → eight charted systems → home docking → victory → restart. Observed score 10,705 (ordinary play scoring is time-dependent). Route: Meridian, Velora, Cinder Veil, Solenne, Meridian/refuel, Thale, Ilex, Nacre, Pale Echo, Orison/transit, Meridian/victory. Zero console/page errors.
+- `offline.cjs`: direct `file:` launch in Chrome; scan, survey, dock; zero browser errors and zero network requests, including the new extension and stylesheet.
+- `polish.cjs`: five seeds (0, 7, 8, 42, 999) × all four staging modes; scale-strip systems/worlds/surveys/anomalies/relic counts equal direct generated-state counts. Staged charting has supporting surveys. End has eight charted systems and completed checklist states. Ordinary keyboard scanning/surveying updates the checklist and strip. No page errors.
+- `relic-test.cjs`: actual atlas jump, then ship-position injection near the relic to shorten travel; keyboard scan and claim. Claimed count advances, with zero errors or external requests.
+- `depth.cjs`: 100 sectors, deterministic contract boards and completable sector-derived targets; exact credit/data totals, reward idempotency, reset clearing. Purchases enforce station state, cost and level cap. Plating reduces a 20-point hit to 11 at level 3 and preserves invulnerability. Engine acceleration, scanner reach, archive-core survey credit/data effects execute. Browser verifies plating purchase by button and key 6, updated resistance display, and all three station contracts. A positioned ship then scans/surveys the generated ring target with keyboard input; contract becomes paid and appears in log/UI, with no console/page errors. Ship positioning in this targeted test is explicit test setup, not a claim of travel coverage.
+- `screenshots.cjs`: all four seed-7 frames re-shot at 1280×800, JPEG quality 82. Each frame captured twice after a delay, byte-identical. Zero console errors, page errors, failed requests/responses, or external requests.
 
-- `game/index.html`: 2,132 bytes / 1 MiB.
-- `game/`: 41,411 file bytes / 48 MiB; 14 files, 15 entries / 993; no symlinks.
-- Four JPEGs, all 1280×800, each below 256 KiB:
-  - `1-play.jpg`: 118,009 bytes
-  - `2-map.jpg`: 84,470 bytes
-  - `3-start.jpg`: 104,620 bytes
-  - `4-end.jpg`: 54,835 bytes
-- Source search: no external URLs, eval, Function constructor, service worker or cookie access in game/.
-- Runtime retention unchanged: log capped at four, particles at 100, fixed generated planets/asteroids/stars/systems, best-score storage one scalar.
+## Visual inspection and measurements
 
-## Kit check and submission boundary
+All four final JPEGs were opened, plus the 768×480 cover preview. The cover retains the large ship and ringed planet, with the Hollow Moonlet name now below the scale strip rather than behind it. Checklist, generated sector counts, populated log, commissions board and equipment levels are visible. Small equipment effect figures are secondary detail; primary ship/planet/relic/objective hierarchy remains legible at 768px. A separate station capture was also opened to confirm the two-column services/contracts/outfitting card fits without overlap.
 
-The requested bare `makefun check --kit <kit> --repo <repo>` command was run. Repository checks pass; the command fails `transcripts_present` because it supplies no transcript bundle. The bare check reads committed HEAD, so it is repeated after the polish commit. This is not a passed submission gate: the operator must bundle the original build and completed polish harness records, attach the required run record/parent context, and rerun check with `--transcripts <bundle>` before resubmission. Transcript logs must remain genuine; none were reconstructed. Automatic bundle discovery was dry-run only and also found unrelated workspace sessions; no such archive was created or published. Supplied kit level 97 warns that server level is 127.
+Final screenshot file bytes (each below 262,144):
 
-No GitHub push, contest submission, wallet access or network publication was performed. Optional named relic/wonder was deliberately omitted to preserve the visual-only scope and working expedition loop.
+| File | Bytes |
+| --- | ---: |
+| `1-play.jpg` | 136,369 |
+| `2-map.jpg` | 92,326 |
+| `3-start.jpg` | 110,262 |
+| `4-end.jpg` | 61,251 |
 
-## Static conclusions vs dynamic proof / unverified scope
+Direct generator recomputation, not inherited summary figures:
 
-Dynamic proof covers the enumerated scenarios and seeds, not all input histories or every browser. Loop invariants and resource formulas were also read directly. The enlarged ship is presentation only; movement/collision mechanics remain unchanged. Every touched text file was fully written with the assistant's write tool.
+| Seed | Systems | Worlds | Anomaly worlds |
+| --- | ---: | ---: | ---: |
+| 7 | 12 | 30 | 13 |
+| 8 | 12 | 30 | 12 |
+| 42 | 12 | 33 | 14 |
 
-Unused methods / why: no browser/mobile matrix or physical-speaker listening test; the task targets desktop Chrome screenshots and the audio implementation is unchanged. Audio nodes execute without browser errors, but physical listening would close the balance gap. Node 22 compatibility is inferred from supported APIs/syntax; a Node 22.18+ execution would close that runtime gap. Server grading, transcript acceptance, pushing and resubmission remain operator steps, not locally proven results.
+Anomalies mean planets with the generated `anomaly` trait. Relics are a separate mechanic. Seed-7 cover state has four surveyed worlds, zero claimed relics and one paid commission; the end state has eight surveyed worlds, one claimed relic and three paid commissions. Commissions are settled through the real payout function in staging, not by hardcoded UI totals. End score is computed with the real scoring formula.
+
+`game/`: 16 files, 73,870 file bytes. `game/index.html`: 2,170 bytes. Source search found no external URLs, eval calls, Function constructors, service-worker access, or cookie access in `game/`. `vendor/makefun-game.ts` was not modified. Both deterministic exports include game files, screenshots, and dossier.json.
+
+## Method, limits, retention and handoff
+
+Dynamic proof covers the listed execution histories and seeds, not every input sequence or desktop browser. Original flight, navigation, planet generation, scanning and victory source was preserved. The new `depth.js` extension decorates existing actions and reads generated state; it does not replace the game loop. The board has three fixed contracts, the equipment list has four fixed tracks, and UI panels are replaced/refreshed rather than appended indefinitely. Existing log cap (four), particle cap (100), fixed sector contents, and single-scalar best-score storage remain in place.
+
+Unused methods / why: no mobile/browser matrix, no physical-speaker listening test, no all-seeds exhaustive search. Desktop Chrome is the target. Audio nodes executed without browser errors, but listening would close the remaining sound-balance gap. Node 22 compatibility is inferred, not executed. New chime uses WebAudio tones with no wall-clock dependency in screenshot rendering. Screenshot state uses seed, fixed time and actual model state only.
+
+Every touched text file was fully written with the assistant write tool; JPEGs were produced by the documented Chromium screenshot test. No wallet files were accessed. Transcript acceptance, server judging, pushing and contest submission are operator responsibilities. Prior-round check claims are not asserted as results of this round; this round deliberately did not invoke the kit CLI.

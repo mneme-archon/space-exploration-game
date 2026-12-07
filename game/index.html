@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRAL SURVEY — An atlas of the unknown</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRAL SURVEY — An atlas of the unknown</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./depth.css"></head>
 <body><canvas id="space" aria-label="Space exploration flight view"></canvas>
 <div id="interface">
 <header><div class="brand"><span class="mark">✧</span><div>ASTRAL SURVEY<small>DEEP FIELD CARTOGRAPHY / EXPEDITION 07</small></div></div><div id="resources"></div><button id="mute" title="Toggle sound (0)">SOUND ON</button><button id="pause">Ⅱ</button></header>
 <section id="flight"><div class="location"><span class="eyebrow">LOCAL SYSTEM / <b id="systemNumber">01</b></span><h1 id="systemName"></h1><p id="systemType"></p></div><aside><div class="objective"><span class="eyebrow">THE LONG WAY HOME</span><h3>Chart the silent frontier.</h3><div id="checklist"></div><div id="chartProgress"></div><button id="mapButton">OPEN STAR ATLAS <kbd>M</kbd></button></div><div class="journal"><span class="eyebrow">TRANSMISSION LOG</span><div id="log"></div></div><div class="legend"><i></i> LOCAL TELEMETRY ONLINE<br><small id="telemetry"></small></div></aside><div id="context"></div><footer><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> THRUST &nbsp; <kbd>SPACE</kbd> BRAKE &nbsp; CLICK TO NAVIGATE</span><span><kbd>E</kbd> SCAN / CLAIM &nbsp; <kbd>F</kbd> DOCK &nbsp; <kbd>P</kbd> PAUSE</span></footer></section>
 <section id="overlay"></section><div id="scaleStrip" aria-label="Generated sector statistics"></div><div id="toast" role="status"></div>
 </div><script>
-// Ordered classic scripts also support offline Chrome file: launch.
+// Ordered local scripts keep direct file: launches completely offline.
 if(location.protocol==='file:'){
- for(const name of ['config','random','world','ship','audio','game','render','ui','input','shots','boot']){
+ for(const name of ['config','random','world','ship','audio','game','render','ui','depth','input','shots','boot']){
   const script=document.createElement('script');script.src='./src/'+name+'.js';script.async=false;document.body.append(script);
  }
 }else{const script=document.createElement('script');script.type='module';script.src='./src/main.js';document.body.append(script);}
